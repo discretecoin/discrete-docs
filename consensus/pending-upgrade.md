@@ -33,6 +33,7 @@ With grouping, the second and later inputs under a key cost about 70 bytes each:
 | N = 2 | ~10.6 KB | ~5.4 KB |
 | N = 32 | ~170 KB | ~7.5 KB |
 | N = 256 | 8 transactions, ~1.36 MB | 1 transaction, ~23 KB |
+| N = 1024 | 32 transactions, ~5.4 MB | 1 transaction, ~75 KB |
 
 Nothing new is revealed: inputs spending under the same key already show the same key on
 the wire today.
@@ -77,8 +78,11 @@ id.
 **Grouping is optional.** A transaction may still carry the same key on several inputs,
 each signed. The reference wallets always group.
 
-**Caps.** At most 32 key-carrying inputs (each brings a key and a signature), at most 256
-inputs in total, and the transaction size cap (256 KiB) is unchanged.
+**Caps.** At most 32 key-carrying inputs (each brings a key and a signature), at most 1024
+inputs in total, and the transaction size cap (256 KiB) is unchanged. The total cap
+bounds per-transaction work the size cap doesn't: one database read per input, and parse
+memory, since each ~70-byte reference is expanded into its 1952-byte key (checked before
+any key is copied; 1024 inputs expand to about 2 MB).
 
 **Before activation** a key-reference input is invalid, and a node refuses such a
 transaction before reading any referenced transaction from its database.
@@ -87,7 +91,7 @@ transaction before reading any referenced transaction from its database.
 
 | Wallet | Status |
 |---|---|
-| simplewallet, greenwallet, walletd, desktop GUI | Build grouped transactions automatically once the height is reached; sends and consolidations then take up to 256 inputs |
+| simplewallet, greenwallet, walletd, desktop GUI | Build grouped transactions automatically once the height is reached; sends and consolidations then take up to 1024 inputs |
 | Web/mobile wallet | Recognizes key-reference inputs when scanning (needed both to see its own spends and to find payments in grouped transactions). Its transaction builder still signs transcript v1 and must move to v2 before activation; it may keep carrying every key |
 | Explorers | Show "authorized by the key of input N" for references |
 
@@ -104,6 +108,6 @@ transaction before reading any referenced transaction from its database.
    outputs are read, and rejected transactions pay nothing. Spent outputs and
    not-yet-active references are now refused before any read, so only an attacker's own
    unspent outputs can be used, but a per-peer budget for wasted validation work (as
-   already exists for free registrations) should exist before 256-input transactions do.
+   already exists for free registrations) should exist before 1024-input transactions do.
 3. **Web wallet transcript v2** signing, as above.
 4. **External review** of the version-2 transcript, including the key-reference binding.
