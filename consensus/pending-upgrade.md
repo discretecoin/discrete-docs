@@ -92,7 +92,7 @@ transaction before reading any referenced transaction from its database.
 | Wallet | Status |
 |---|---|
 | simplewallet, greenwallet, walletd, desktop GUI | Build grouped transactions automatically once the height is reached; sends and consolidations then take up to 1024 inputs |
-| Web/mobile wallet | Recognizes key-reference inputs when scanning (needed both to see its own spends and to find payments in grouped transactions). Its transaction builder still signs transcript v1 and must move to v2 before activation; it may keep carrying every key |
+| Web/mobile wallet | Web Wallet recognizes key-reference inputs when scanning and selects transcript v2 from the activation height for transfers and paid registration ([#2](https://github.com/discretecoin/discrete-webwallet/pull/2), [#3](https://github.com/discretecoin/discrete-webwallet/pull/3); merged in [d6a01d6](https://github.com/discretecoin/discrete-webwallet/commit/d6a01d6502d2f826af05a70e6ddf978838a985ab)). Testnet: height 100; mainnet: unscheduled. It still carries every key and signature rather than building grouped inputs. Readiness of a separate mobile binary is unverified |
 | Explorers | Show "authorized by the key of input N" for references |
 
 ## Before an activation height can be chosen
@@ -109,5 +109,8 @@ transaction before reading any referenced transaction from its database.
    not-yet-active references are now refused before any read, so only an attacker's own
    unspent outputs can be used, but a per-peer budget for wasted validation work (as
    already exists for free registrations) should exist before 1024-input transactions do.
-3. **Web wallet transcript v2** signing, as above.
+3. **Web wallet rollout and validation.** Transcript-v2 selection for transfers and paid
+   registration is implemented as above. Before mainnet activation, align the activation
+   height with Core, deploy compatible node and wallet versions, and verify signing and
+   node acceptance of transactions end-to-end.
 4. **External review** of the version-2 transcript, including the key-reference binding.
